@@ -1,0 +1,70 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper function: Check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function: Check if user owns the document
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Helper function: Check if user is admin (for future use)
+    function isAdmin() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Users collection
+    // - Users can read/write their own document
+    // - Users cannot modify plan or ficheCount directly (only via Cloud Functions)
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) &&
+        // Prevent direct modification of sensitive fields
+        !request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['plan', 'ficheCount', 'stripeCustomerId', 'stripeSubscriptionId']);
+      allow delete: if false; // Users cannot delete their account directly
+
+      // Children subcollection
+      // - Users can manage their own children
+      match /children/{childId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // Fiches collection
+    // - Users can read their own fiches
+    // - Only Cloud Functions can create fiches (to enforce limits)
+    match /fiches/{ficheId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if false; // Only Cloud Functions can create
+      allow update: if false; // Fiches are immutable
+      allow delete: if false; // Users cannot delete fiches
+    }
+
+    // Themes collection
+    // - Public read access (everyone can see available themes)
+    // - Only admins can write (managed via Firebase Console or admin SDK)
+    match /themes/{themeId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Admins collection (for admin check function)
+    match /admins/{adminId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Managed via Firebase Console only
+    }
+
+    // Deny all other access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

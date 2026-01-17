@@ -1,0 +1,64 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Helper function: Check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function: Check if file is an image
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+
+    // Helper function: Check if file is a PDF
+    function isPdf() {
+      return request.resource.contentType == 'application/pdf';
+    }
+
+    // Helper function: Check file size (max 5MB for images, 10MB for PDFs)
+    function isValidImageSize() {
+      return request.resource.size < 5 * 1024 * 1024;
+    }
+
+    function isValidPdfSize() {
+      return request.resource.size < 10 * 1024 * 1024;
+    }
+
+    // Theme images - public read, admin write only
+    // Path: themes/{themeId}/{filename}
+    match /themes/{themeId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if false; // Managed via Firebase Admin SDK or Console
+    }
+
+    // User-generated PDFs (fiches)
+    // Path: fiches/{userId}/{ficheId}/{filename}
+    match /fiches/{userId}/{ficheId}/{filename} {
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow create: if isAuthenticated() &&
+                       request.auth.uid == userId &&
+                       isPdf() &&
+                       isValidPdfSize();
+      allow update, delete: if false; // PDFs are immutable
+    }
+
+    // User profile images (for future use)
+    // Path: users/{userId}/profile/{filename}
+    match /users/{userId}/profile/{filename} {
+      allow read: if true; // Profile images can be public
+      allow create, update: if isAuthenticated() &&
+                               request.auth.uid == userId &&
+                               isImage() &&
+                               isValidImageSize();
+      allow delete: if isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Deny all other access by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
