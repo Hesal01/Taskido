@@ -14,6 +14,7 @@
  * - createCustomerPortalSession: Creates Stripe portal for self-service management
  * - upgradeSubscription: Upgrades/changes subscription plan
  * - getSubscriptionStatus: Gets current subscription status from Stripe
+ * - resetMonthlyFicheCounter: Scheduled task to reset fiche counters on 1st of month
  */
 
 import * as admin from 'firebase-admin';
@@ -53,3 +54,6 @@ export {
   upgradeSubscription,
   getSubscriptionStatus,
 } from './manageSubscription';
+
+// Export scheduled tasks
+export { resetMonthlyFicheCounter } from './scheduledTasks';
