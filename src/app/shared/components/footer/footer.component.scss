@@ -1,0 +1,193 @@
+// ==========================================
+// Footer Component Styles
+// ==========================================
+
+// Variables (consistent with header)
+$footer-bg: #1f2937;
+$footer-bg-bottom: #111827;
+
+$primary-color: #6366f1;
+$text-light: #f9fafb;
+$text-muted: #9ca3af;
+$text-link: #d1d5db;
+$text-link-hover: #ffffff;
+
+$border-color: rgba(255, 255, 255, 0.1);
+
+$mobile-breakpoint: 768px;
+$tablet-breakpoint: 1024px;
+
+// ==========================================
+// Base Footer
+// ==========================================
+
+.footer {
+  background-color: $footer-bg;
+  color: $text-light;
+  margin-top: auto;
+}
+
+.footer__container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 3rem 1rem 2rem;
+
+  @media (min-width: $mobile-breakpoint) {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 3rem 2rem 2rem;
+  }
+}
+
+// ==========================================
+// Brand Section
+// ==========================================
+
+.footer__brand {
+  max-width: 320px;
+
+  @media (min-width: $mobile-breakpoint) {
+    flex: 0 0 280px;
+  }
+}
+
+.footer__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: $text-light;
+  font-weight: 700;
+  font-size: 1.25rem;
+  transition: opacity 0.2s;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+.footer__logo-icon {
+  font-size: 1.5rem;
+}
+
+.footer__logo-text {
+  background: linear-gradient(135deg, $primary-color 0%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.footer__tagline {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: $text-muted;
+  line-height: 1.6;
+}
+
+// ==========================================
+// Links Sections
+// ==========================================
+
+.footer__links {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2rem;
+
+  @media (min-width: $mobile-breakpoint) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3rem;
+  }
+}
+
+.footer__section {
+  &:last-child {
+    @media (max-width: #{$mobile-breakpoint - 1px}) {
+      grid-column: span 2;
+    }
+  }
+}
+
+.footer__section-title {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: $text-light;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.footer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.footer__link {
+  display: inline-block;
+  font-size: 0.875rem;
+  color: $text-link;
+  text-decoration: none;
+  transition: color 0.2s;
+
+  &:hover {
+    color: $text-link-hover;
+  }
+}
+
+// ==========================================
+// Bottom Bar
+// ==========================================
+
+.footer__bottom {
+  background-color: $footer-bg-bottom;
+  border-top: 1px solid $border-color;
+}
+
+.footer__bottom-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem;
+
+  @media (min-width: $mobile-breakpoint) {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 1.25rem 2rem;
+  }
+}
+
+.footer__copyright {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: $text-muted;
+}
+
+.footer__made-in {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: $text-muted;
+}
+
+.footer__heart {
+  display: inline-block;
+  animation: heartbeat 1.5s ease-in-out infinite;
+}
+
+@keyframes heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
