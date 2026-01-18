@@ -1,0 +1,187 @@
+// Legal Page Styles
+// Shared styles for CGU, Privacy, and Mentions Légales pages
+
+// Variables
+$primary-color: #6366f1;
+$primary-hover: #4f46e5;
+$primary-light: #818cf8;
+$text-primary: #111827;
+$text-secondary: #6b7280;
+$text-muted: #9ca3af;
+$bg-white: #ffffff;
+$bg-gray: #f9fafb;
+$bg-gray-100: #f3f4f6;
+$border-color: #e5e7eb;
+$radius-md: 0.5rem;
+$radius-lg: 0.75rem;
+$radius-xl: 1rem;
+
+.legal-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+
+  @media (min-width: 768px) {
+    padding: 3rem 2rem 5rem;
+  }
+}
+
+// Header
+.legal-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 2px solid $border-color;
+}
+
+.legal-title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: $text-primary;
+  margin: 0 0 0.75rem;
+
+  @media (min-width: 768px) {
+    font-size: 2.5rem;
+  }
+}
+
+.legal-updated {
+  font-size: 0.9375rem;
+  color: $text-secondary;
+  margin: 0;
+}
+
+// Navigation
+.legal-nav {
+  margin-bottom: 2rem;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: $primary-color;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s;
+
+  &:hover {
+    color: $primary-hover;
+  }
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+// Content
+.legal-content {
+  color: $text-secondary;
+  line-height: 1.7;
+}
+
+.legal-section {
+  margin-bottom: 2.5rem;
+
+  h2 {
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: $text-primary;
+    margin: 0 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid $border-color;
+  }
+
+  h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 1.5rem 0 0.75rem;
+  }
+
+  p {
+    margin: 0 0 1rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  ul {
+    margin: 0 0 1rem;
+    padding-left: 1.5rem;
+
+    li {
+      margin-bottom: 0.5rem;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  a {
+    color: $primary-color;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+
+    &:hover {
+      border-color: $primary-color;
+    }
+  }
+
+  small {
+    color: $text-muted;
+    font-size: 0.875rem;
+  }
+}
+
+// Info box
+.info-box {
+  background: $bg-gray-100;
+  padding: 1rem 1.25rem;
+  border-radius: $radius-md;
+  border-left: 4px solid $primary-color;
+  margin: 1rem 0;
+
+  p {
+    margin: 0 0 0.25rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+// Footer
+.legal-footer {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 2px solid $border-color;
+  text-align: center;
+}
+
+.legal-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+
+  a {
+    color: $primary-color;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+
+    &:hover {
+      color: $primary-hover;
+    }
+  }
+
+  .separator {
+    color: $text-muted;
+  }
+}
