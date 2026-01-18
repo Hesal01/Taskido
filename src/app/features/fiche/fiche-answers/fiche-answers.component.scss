@@ -1,0 +1,500 @@
+// Fiche Answers Component Styles
+// Follows Taskido design system - similar to fiche-display but with answer-specific styling
+
+// Variables
+$primary-color: #6366f1;
+$primary-hover: #4f46e5;
+$primary-light: #818cf8;
+$secondary-color: #f59e0b;
+$success-color: #10b981;
+$success-light: #d1fae5;
+$success-text: #065f46;
+$warning-color: #f59e0b;
+$error-color: #ef4444;
+$error-bg: #fee2e2;
+$error-text: #991b1b;
+$text-primary: #111827;
+$text-secondary: #6b7280;
+$text-muted: #9ca3af;
+$bg-white: #ffffff;
+$bg-gray: #f9fafb;
+$bg-gray-100: #f3f4f6;
+$border-color: #e5e7eb;
+$shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+$radius-md: 0.5rem;
+$radius-lg: 0.75rem;
+$radius-xl: 1rem;
+$radius-full: 9999px;
+
+// Loading State
+.answers-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+}
+
+// Error State
+.answers-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  text-align: center;
+  padding: 2rem;
+}
+
+.error-icon {
+  width: 4rem;
+  height: 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $error-bg;
+  color: $error-color;
+  border-radius: $radius-full;
+  margin-bottom: 1.5rem;
+
+  svg {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+.error-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: $text-primary;
+  margin: 0 0 0.5rem;
+}
+
+.error-message {
+  font-size: 1rem;
+  color: $text-secondary;
+  margin: 0 0 1.5rem;
+}
+
+// Container
+.answers-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+// Action Bar
+.action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.75rem;
+}
+
+// Buttons
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: none;
+  border-radius: $radius-md;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+  text-decoration: none;
+  white-space: nowrap;
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.btn-primary {
+  background-color: $primary-color;
+  color: $bg-white;
+
+  &:hover {
+    background-color: $primary-hover;
+  }
+}
+
+.btn-secondary {
+  background-color: $bg-white;
+  color: $text-primary;
+  border: 1px solid $border-color;
+
+  &:hover {
+    background-color: $bg-gray;
+    border-color: $text-muted;
+  }
+}
+
+// Answers Content (printable area)
+.answers-content {
+  position: relative;
+  background: $bg-white;
+  border: 1px solid $border-color;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-md;
+  padding: 2.5rem;
+  overflow: hidden;
+}
+
+// Theme Decorations
+.theme-decoration {
+  position: absolute;
+  font-size: 2rem;
+  opacity: 0.15;
+  user-select: none;
+  pointer-events: none;
+}
+
+.theme-decoration-top-left {
+  top: 1rem;
+  left: 1rem;
+}
+
+.theme-decoration-top-right {
+  top: 1rem;
+  right: 1rem;
+}
+
+.theme-decoration-bottom-left {
+  bottom: 1rem;
+  left: 1rem;
+}
+
+.theme-decoration-bottom-right {
+  bottom: 1rem;
+  right: 1rem;
+}
+
+// Answers Header
+.answers-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px dashed $border-color;
+}
+
+.answers-branding {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.brand-name {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: $primary-color;
+  letter-spacing: -0.025em;
+}
+
+.answer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  background: linear-gradient(135deg, $success-color, darken($success-color, 10%));
+  color: $bg-white;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: $radius-full;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+.answers-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: $text-primary;
+  margin: 0 0 1rem;
+  line-height: 1.3;
+}
+
+.child-name {
+  color: $primary-color;
+}
+
+.answers-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  color: $text-secondary;
+  font-size: 0.875rem;
+}
+
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    color: $primary-color;
+  }
+}
+
+.theme-item {
+  .theme-icon {
+    font-size: 1rem;
+  }
+}
+
+.meta-separator {
+  color: $text-muted;
+}
+
+.answers-date {
+  font-size: 0.75rem;
+  color: $text-muted;
+  margin: 1rem 0 0;
+}
+
+// Answers Section
+.answers-section {
+  margin-bottom: 2rem;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: $success-color;
+  margin: 0 0 1.5rem;
+  text-align: center;
+
+  svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+// Answer Items
+.answer-items {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.answer-item {
+  display: flex;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: $success-light;
+  border-radius: $radius-lg;
+  border-left: 4px solid $success-color;
+}
+
+.item-number {
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $success-color;
+  color: $bg-white;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border-radius: $radius-full;
+  flex-shrink: 0;
+}
+
+.item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.answer-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.answer-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: $success-text;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.answer-value {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: $text-primary;
+  line-height: 1.4;
+}
+
+.answer-explanation {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: rgba($bg-white, 0.7);
+  border-radius: $radius-md;
+  font-size: 0.875rem;
+  color: $text-secondary;
+  line-height: 1.5;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    color: $secondary-color;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+  }
+}
+
+// Footer
+.answers-footer {
+  text-align: center;
+  padding-top: 1.5rem;
+  border-top: 2px dashed $border-color;
+  color: $text-secondary;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+.footer-message {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: $text-secondary;
+  font-style: italic;
+}
+
+.footer-branding {
+  font-size: 0.75rem;
+  color: $text-muted;
+}
+
+// Print Styles
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .answers-container {
+    padding: 0;
+    max-width: 100%;
+  }
+
+  .answers-content {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 1.5rem;
+  }
+
+  .theme-decoration {
+    opacity: 0.1;
+  }
+
+  .answer-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .answers-header,
+  .answers-footer {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .answers-container {
+    padding: 1rem;
+  }
+
+  .action-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .action-buttons {
+    justify-content: stretch;
+
+    .btn {
+      flex: 1;
+    }
+  }
+
+  .answers-content {
+    padding: 1.5rem;
+  }
+
+  .answers-title {
+    font-size: 1.375rem;
+  }
+
+  .answers-branding {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .answers-meta {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .meta-separator {
+    display: none;
+  }
+
+  .answer-item {
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .item-number {
+    align-self: flex-start;
+  }
+
+  .theme-decoration {
+    font-size: 1.5rem;
+    opacity: 0.1;
+  }
+
+  .answer-value {
+    font-size: 1rem;
+  }
+}
+
+// A4 Paper optimization for printing
+@page {
+  size: A4;
+  margin: 1.5cm;
+}
