@@ -1,0 +1,356 @@
+// Theme Selector Component Styles
+// Follows Taskido design system
+
+// Variables (consistent with generator component)
+$primary-color: #6366f1;
+$primary-hover: #4f46e5;
+$primary-light: #818cf8;
+$secondary-color: #f59e0b;
+$success-color: #10b981;
+$warning-color: #f59e0b;
+$error-color: #ef4444;
+$text-primary: #111827;
+$text-secondary: #6b7280;
+$text-muted: #9ca3af;
+$bg-white: #ffffff;
+$bg-gray: #f9fafb;
+$bg-gray-100: #f3f4f6;
+$border-color: #e5e7eb;
+$shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+$radius-sm: 0.375rem;
+$radius-md: 0.5rem;
+$radius-lg: 0.75rem;
+$radius-xl: 1rem;
+$radius-full: 9999px;
+
+// Theme Selector Container
+.theme-selector {
+  width: 100%;
+
+  &.theme-selector-disabled {
+    pointer-events: none;
+    opacity: 0.6;
+  }
+}
+
+// Theme Grid
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+
+// Theme Card
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: $bg-gray;
+  border: 2px solid transparent;
+  border-radius: $radius-lg;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+
+  &:hover:not(.theme-card-disabled) {
+    border-color: $primary-color;
+    background: rgba($primary-color, 0.05);
+    transform: translateY(-2px);
+    box-shadow: $shadow-md;
+
+    .theme-icon {
+      transform: scale(1.1);
+    }
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $primary-color;
+    box-shadow: 0 0 0 3px rgba($primary-color, 0.2);
+  }
+
+  &:active:not(.theme-card-disabled) {
+    transform: translateY(0);
+  }
+
+  &.theme-card-selected {
+    border-color: $primary-color;
+    background: rgba($primary-color, 0.1);
+
+    .theme-name {
+      color: $primary-color;
+      font-weight: 600;
+    }
+
+    .theme-icon {
+      transform: scale(1.05);
+    }
+  }
+
+  &.theme-card-disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+
+    .theme-icon {
+      filter: grayscale(50%);
+    }
+
+    &:hover {
+      transform: none;
+      box-shadow: none;
+    }
+  }
+
+  &.theme-card-premium:not(.theme-card-disabled) {
+    background: linear-gradient(135deg, rgba($secondary-color, 0.05), rgba($secondary-color, 0.1));
+
+    &:hover {
+      background: linear-gradient(135deg, rgba($secondary-color, 0.1), rgba($secondary-color, 0.15));
+    }
+  }
+
+  &.theme-card-hovered:not(.theme-card-disabled) {
+    .theme-icon-bounce {
+      animation: bounce 0.5s ease;
+    }
+  }
+}
+
+// Theme Icon
+.theme-icon {
+  font-size: 2.25rem;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+}
+
+// Theme Preview Image
+.theme-preview {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .theme-card:hover & {
+    opacity: 0.1;
+  }
+}
+
+// Theme Name
+.theme-name {
+  font-size: 0.813rem;
+  font-weight: 500;
+  color: $text-primary;
+  text-align: center;
+  transition: color 0.2s ease;
+}
+
+// Premium Badge
+.theme-badge {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: linear-gradient(135deg, $secondary-color, #f97316);
+  color: $bg-white;
+  border-radius: $radius-full;
+
+  .badge-icon {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+}
+
+// Selected Checkmark
+.theme-check {
+  position: absolute;
+  bottom: 0.375rem;
+  right: 0.375rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: $primary-color;
+  color: $bg-white;
+  border-radius: $radius-full;
+  animation: scaleIn 0.2s ease;
+
+  svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+// Lock Icon for Premium
+.theme-lock {
+  position: absolute;
+  bottom: 0.375rem;
+  left: 0.375rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: rgba($text-muted, 0.2);
+  color: $text-muted;
+  border-radius: $radius-sm;
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+}
+
+// Empty State
+.theme-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+}
+
+.theme-empty-icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.75rem;
+  opacity: 0.5;
+}
+
+.theme-empty-text {
+  font-size: 0.875rem;
+  color: $text-muted;
+  margin: 0;
+}
+
+// Category Section (for grouped layout if needed in future)
+.theme-category {
+  margin-bottom: 1.5rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.theme-category-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.theme-category-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: $text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.theme-category-count {
+  font-size: 0.75rem;
+  color: $text-muted;
+  background: $bg-gray-100;
+  padding: 0.125rem 0.5rem;
+  border-radius: $radius-full;
+}
+
+// Responsive
+@media (max-width: 640px) {
+  .theme-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 0.5rem;
+  }
+
+  .theme-card {
+    padding: 0.75rem;
+  }
+
+  .theme-icon {
+    font-size: 1.75rem;
+  }
+
+  .theme-name {
+    font-size: 0.75rem;
+  }
+
+  .theme-badge {
+    font-size: 0.5rem;
+    padding: 0.125rem 0.375rem;
+
+    .badge-icon {
+      width: 0.625rem;
+      height: 0.625rem;
+    }
+  }
+
+  .theme-check {
+    width: 1rem;
+    height: 1rem;
+
+    svg {
+      width: 0.625rem;
+      height: 0.625rem;
+    }
+  }
+
+  .theme-lock {
+    width: 1.25rem;
+    height: 1.25rem;
+
+    svg {
+      width: 0.75rem;
+      height: 0.75rem;
+    }
+  }
+}
+
+// High contrast / accessibility
+@media (prefers-reduced-motion: reduce) {
+  .theme-card,
+  .theme-icon,
+  .theme-check,
+  .theme-preview {
+    transition: none;
+    animation: none;
+  }
+}

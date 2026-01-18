@@ -21,6 +21,7 @@ import {
   Theme,
   DEFAULT_THEMES
 } from '@core/models/theme.model';
+import { ThemeSelectorComponent } from './theme-selector/theme-selector.component';
 
 /**
  * Generator component for creating personalized exercise worksheets
@@ -30,7 +31,7 @@ import {
 @Component({
   selector: 'task-generator',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, ThemeSelectorComponent],
   templateUrl: './generator.component.html',
   styleUrls: ['./generator.component.scss']
 })
@@ -217,20 +218,18 @@ export class GeneratorComponent {
   }
 
   /**
-   * Get theme icon emoji based on theme name
+   * Get currently selected theme name from form
    */
-  getThemeIcon(themeName: string): string {
-    const icons: Record<string, string> = {
-      dinosaures: '🦖',
-      espace: '🚀',
-      animaux: '🐾',
-      pirates: '🏴‍☠️',
-      superheros: '🦸',
-      sport: '⚽',
-      nature: '🌳',
-      voitures: '🚗',
-      princesses: '👑'
-    };
-    return icons[themeName] || '🎯';
+  get selectedTheme(): string | null {
+    return this.generatorForm.get('theme')?.value || null;
+  }
+
+  /**
+   * Handle theme selection from ThemeSelectorComponent
+   */
+  onThemeSelected(themeName: string): void {
+    this.generatorForm.patchValue({ theme: themeName });
+    // Mark theme as touched to clear validation error
+    this.generatorForm.get('theme')?.markAsTouched();
   }
 }

@@ -154,34 +154,18 @@
       </div>
 
       <!-- Theme Selection -->
-      <div class="form-group">
+      <div class="form-group form-group-theme">
         <label class="form-label">
           Thème <span class="required">*</span>
         </label>
         <p class="form-hint">Les exercices seront personnalisés avec ce thème pour rendre l'apprentissage plus amusant.</p>
-        <div class="theme-grid">
-          @for (theme of themes; track theme.name) {
-            <label
-              class="theme-card"
-              [class.theme-card-selected]="generatorForm.get('theme')?.value === theme.name"
-              [class.theme-card-disabled]="!canSelectTheme(theme)"
-              [class.theme-card-premium]="theme.availability === 'premium'"
-            >
-              <input
-                type="radio"
-                formControlName="theme"
-                [value]="theme.name"
-                [disabled]="!canSelectTheme(theme)"
-                class="theme-input"
-              />
-              <span class="theme-icon">{{ getThemeIcon(theme.name) }}</span>
-              <span class="theme-name">{{ theme.displayName }}</span>
-              @if (theme.availability === 'premium' && !isPremium()) {
-                <span class="theme-badge">Premium</span>
-              }
-            </label>
-          }
-        </div>
+        <task-theme-selector
+          [themes]="themes"
+          [selectedTheme]="selectedTheme"
+          [isPremium]="isPremium()"
+          [disabled]="loading()"
+          (themeSelected)="onThemeSelected($event)"
+        />
         @if (hasFieldError('theme')) {
           <span class="field-error">{{ getFieldError('theme') }}</span>
         }
