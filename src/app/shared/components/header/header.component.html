@@ -1,0 +1,200 @@
+<header class="header">
+  <div class="header__container">
+    <!-- Logo -->
+    <a routerLink="/" class="header__logo" (click)="closeMobileMenu()">
+      <span class="header__logo-icon">📚</span>
+      <span class="header__logo-text">Taskido</span>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav class="header__nav header__nav--desktop">
+      @if (isAuthenticated()) {
+        @for (item of authNavItems; track item.path) {
+          <a
+            [routerLink]="item.path"
+            routerLinkActive="header__nav-link--active"
+            [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
+            class="header__nav-link">
+            {{ item.label }}
+          </a>
+        }
+      } @else {
+        @for (item of publicNavItems; track item.path) {
+          <a
+            [routerLink]="item.path"
+            routerLinkActive="header__nav-link--active"
+            [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+            class="header__nav-link">
+            {{ item.label }}
+          </a>
+        }
+      }
+    </nav>
+
+    <!-- Right side actions -->
+    <div class="header__actions">
+      @if (isAuthenticated()) {
+        <!-- Fiche counter for free users -->
+        @if (!isPremium()) {
+          <div class="header__fiche-counter">
+            <span class="header__fiche-count">{{ remainingFiches() }}</span>
+            <span class="header__fiche-label">fiches restantes</span>
+          </div>
+        }
+
+        <!-- User menu -->
+        <div class="header__user-menu">
+          <button
+            class="header__user-button"
+            (click)="toggleUserMenu()"
+            [attr.aria-expanded]="userMenuOpen()"
+            aria-haspopup="true">
+            <span class="header__user-avatar">{{ userInitials() }}</span>
+            <span class="header__user-name">{{ userDisplayName() || 'Utilisateur' }}</span>
+            <svg class="header__chevron" [class.header__chevron--open]="userMenuOpen()" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+          </button>
+
+          @if (userMenuOpen()) {
+            <div class="header__dropdown" (click)="$event.stopPropagation()">
+              <div class="header__dropdown-header">
+                <span class="header__dropdown-name">{{ userDisplayName() || 'Utilisateur' }}</span>
+                <span class="header__dropdown-plan" [class.header__dropdown-plan--premium]="isPremium()">
+                  {{ planDisplayText() }}
+                </span>
+              </div>
+
+              <div class="header__dropdown-divider"></div>
+
+              <a routerLink="/dashboard" class="header__dropdown-item" (click)="closeUserMenu()">
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                </svg>
+                Tableau de bord
+              </a>
+
+              <a routerLink="/fiches" class="header__dropdown-item" (click)="closeUserMenu()">
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd" />
+                </svg>
+                Mes fiches
+              </a>
+
+              @if (!isPremium()) {
+                <a routerLink="/pricing" class="header__dropdown-item header__dropdown-item--upgrade" (click)="closeUserMenu()">
+                  <svg viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 01.967.744L14.146 7.2 17.5 9.134a1 1 0 010 1.732l-3.354 1.935-1.18 4.455a1 1 0 01-1.933 0L9.854 12.8 6.5 10.866a1 1 0 010-1.732l3.354-1.935 1.18-4.455A1 1 0 0112 2z" clip-rule="evenodd" />
+                  </svg>
+                  Passer Premium
+                </a>
+              }
+
+              <div class="header__dropdown-divider"></div>
+
+              <button class="header__dropdown-item header__dropdown-item--logout" (click)="logout()">
+                <svg viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd" />
+                </svg>
+                Déconnexion
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <!-- Auth buttons for guests -->
+        <a routerLink="/auth/login" class="header__btn header__btn--secondary">
+          Connexion
+        </a>
+        <a routerLink="/auth/register" class="header__btn header__btn--primary">
+          S'inscrire
+        </a>
+      }
+
+      <!-- Mobile menu toggle -->
+      <button
+        class="header__mobile-toggle"
+        (click)="toggleMobileMenu()"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        aria-label="Menu">
+        @if (mobileMenuOpen()) {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        }
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation -->
+  @if (mobileMenuOpen()) {
+    <nav class="header__mobile-nav">
+      @if (isAuthenticated()) {
+        <div class="header__mobile-user">
+          <span class="header__mobile-avatar">{{ userInitials() }}</span>
+          <div class="header__mobile-user-info">
+            <span class="header__mobile-name">{{ userDisplayName() || 'Utilisateur' }}</span>
+            <span class="header__mobile-plan" [class.header__mobile-plan--premium]="isPremium()">
+              {{ planDisplayText() }}
+            </span>
+          </div>
+        </div>
+
+        @if (!isPremium()) {
+          <div class="header__mobile-fiche-counter">
+            <span>{{ remainingFiches() }} fiches restantes ce mois-ci</span>
+          </div>
+        }
+
+        <div class="header__mobile-divider"></div>
+
+        @for (item of authNavItems; track item.path) {
+          <a
+            [routerLink]="item.path"
+            routerLinkActive="header__mobile-link--active"
+            [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
+            class="header__mobile-link"
+            (click)="closeMobileMenu()">
+            {{ item.label }}
+          </a>
+        }
+
+        @if (!isPremium()) {
+          <a routerLink="/pricing" class="header__mobile-link header__mobile-link--upgrade" (click)="closeMobileMenu()">
+            Passer Premium
+          </a>
+        }
+
+        <div class="header__mobile-divider"></div>
+
+        <button class="header__mobile-link header__mobile-link--logout" (click)="logout()">
+          Déconnexion
+        </button>
+      } @else {
+        @for (item of publicNavItems; track item.path) {
+          <a
+            [routerLink]="item.path"
+            routerLinkActive="header__mobile-link--active"
+            [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+            class="header__mobile-link"
+            (click)="closeMobileMenu()">
+            {{ item.label }}
+          </a>
+        }
+
+        <div class="header__mobile-divider"></div>
+
+        <a routerLink="/auth/login" class="header__mobile-link" (click)="closeMobileMenu()">
+          Connexion
+        </a>
+        <a routerLink="/auth/register" class="header__mobile-link header__mobile-link--primary" (click)="closeMobileMenu()">
+          S'inscrire gratuitement
+        </a>
+      }
+    </nav>
+  }
+</header>
