@@ -1,0 +1,216 @@
+<div class="generator-container">
+  <!-- Header -->
+  <header class="generator-header">
+    <h1 class="generator-title">Créer une fiche d'exercices</h1>
+    <p class="generator-subtitle">
+      Personnalisez les exercices pour votre enfant avec l'aide de l'intelligence artificielle.
+    </p>
+  </header>
+
+  <!-- Limit Warning for Free Users -->
+  @if (!isPremium() && remainingFiches() <= 2 && remainingFiches() > 0) {
+    <div class="alert alert-warning">
+      <svg class="alert-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+      </svg>
+      <span>Il vous reste {{ remainingFiches() }} fiche(s) ce mois. <a routerLink="/pricing">Passez Premium</a> pour un accès illimité.</span>
+    </div>
+  }
+
+  @if (!canGenerateFiche()) {
+    <div class="alert alert-error">
+      <svg class="alert-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+      </svg>
+      <span>Vous avez atteint votre limite mensuelle. <a routerLink="/pricing">Passez Premium</a> pour continuer à générer des fiches.</span>
+    </div>
+  }
+
+  <div class="generator-content">
+    <!-- Children Quick Select (if user has children) -->
+    @if (children().length > 0) {
+      <section class="children-select-section">
+        <h2 class="section-title">Sélectionner un enfant</h2>
+        <p class="section-description">Choisissez un profil existant ou entrez les informations manuellement.</p>
+        <div class="children-chips">
+          @for (child of children(); track child.id) {
+            <button
+              type="button"
+              class="child-chip"
+              (click)="selectChild(child)"
+              [class.child-chip-selected]="generatorForm.get('childName')?.value === child.name && generatorForm.get('level')?.value === child.level"
+            >
+              <span class="child-chip-avatar">{{ child.name.charAt(0).toUpperCase() }}</span>
+              <span class="child-chip-info">
+                <span class="child-chip-name">{{ child.name }}</span>
+                <span class="child-chip-level">{{ schoolLevelLabels[child.level] }}</span>
+              </span>
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Generator Form -->
+    <form [formGroup]="generatorForm" (ngSubmit)="onSubmit()" class="generator-form">
+      <!-- Error Messages -->
+      @if (formError() || error()) {
+        <div class="form-error">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+          </svg>
+          {{ formError() || error() }}
+        </div>
+      }
+
+      <!-- Row 1: Child Name & Level -->
+      <div class="form-row">
+        <!-- Child Name -->
+        <div class="form-group">
+          <label for="childName" class="form-label">
+            Prénom de l'enfant <span class="required">*</span>
+          </label>
+          <input
+            type="text"
+            id="childName"
+            formControlName="childName"
+            class="form-input"
+            [class.form-input-error]="hasFieldError('childName')"
+            placeholder="Ex: Lucas"
+          />
+          @if (hasFieldError('childName')) {
+            <span class="field-error">{{ getFieldError('childName') }}</span>
+          }
+        </div>
+
+        <!-- Level -->
+        <div class="form-group">
+          <label for="level" class="form-label">
+            Niveau scolaire <span class="required">*</span>
+          </label>
+          <select
+            id="level"
+            formControlName="level"
+            class="form-select"
+            [class.form-input-error]="hasFieldError('level')"
+          >
+            <option value="">Choisir un niveau</option>
+            @for (level of schoolLevels; track level) {
+              <option [value]="level">{{ schoolLevelLabels[level] }}</option>
+            }
+          </select>
+          @if (hasFieldError('level')) {
+            <span class="field-error">{{ getFieldError('level') }}</span>
+          }
+        </div>
+      </div>
+
+      <!-- Row 2: Subject & Exercise Type -->
+      <div class="form-row">
+        <!-- Subject -->
+        <div class="form-group">
+          <label for="subject" class="form-label">
+            Matière <span class="required">*</span>
+          </label>
+          <select
+            id="subject"
+            formControlName="subject"
+            class="form-select"
+            [class.form-input-error]="hasFieldError('subject')"
+          >
+            <option value="">Choisir une matière</option>
+            @for (subject of subjects; track subject) {
+              <option [value]="subject">{{ subjectLabels[subject] }}</option>
+            }
+          </select>
+          @if (hasFieldError('subject')) {
+            <span class="field-error">{{ getFieldError('subject') }}</span>
+          }
+        </div>
+
+        <!-- Exercise Type -->
+        <div class="form-group">
+          <label for="exerciseType" class="form-label">
+            Type d'exercice <span class="required">*</span>
+          </label>
+          <select
+            id="exerciseType"
+            formControlName="exerciseType"
+            class="form-select"
+            [class.form-input-error]="hasFieldError('exerciseType')"
+            [disabled]="!selectedSubject()"
+          >
+            <option value="">
+              {{ selectedSubject() ? 'Choisir un type' : 'Choisissez d\'abord une matière' }}
+            </option>
+            @for (type of availableExerciseTypes(); track type) {
+              <option [value]="type">{{ exerciseTypeLabels[type] }}</option>
+            }
+          </select>
+          @if (hasFieldError('exerciseType')) {
+            <span class="field-error">{{ getFieldError('exerciseType') }}</span>
+          }
+        </div>
+      </div>
+
+      <!-- Theme Selection -->
+      <div class="form-group">
+        <label class="form-label">
+          Thème <span class="required">*</span>
+        </label>
+        <p class="form-hint">Les exercices seront personnalisés avec ce thème pour rendre l'apprentissage plus amusant.</p>
+        <div class="theme-grid">
+          @for (theme of themes; track theme.name) {
+            <label
+              class="theme-card"
+              [class.theme-card-selected]="generatorForm.get('theme')?.value === theme.name"
+              [class.theme-card-disabled]="!canSelectTheme(theme)"
+              [class.theme-card-premium]="theme.availability === 'premium'"
+            >
+              <input
+                type="radio"
+                formControlName="theme"
+                [value]="theme.name"
+                [disabled]="!canSelectTheme(theme)"
+                class="theme-input"
+              />
+              <span class="theme-icon">{{ getThemeIcon(theme.name) }}</span>
+              <span class="theme-name">{{ theme.displayName }}</span>
+              @if (theme.availability === 'premium' && !isPremium()) {
+                <span class="theme-badge">Premium</span>
+              }
+            </label>
+          }
+        </div>
+        @if (hasFieldError('theme')) {
+          <span class="field-error">{{ getFieldError('theme') }}</span>
+        }
+      </div>
+
+      <!-- Submit Button -->
+      <div class="form-actions">
+        <a routerLink="/dashboard" class="btn btn-secondary">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+          </svg>
+          Retour
+        </a>
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="loading() || !canGenerateFiche()"
+        >
+          @if (loading()) {
+            <span class="loading-spinner"></span>
+            Génération en cours...
+          } @else {
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z" />
+            </svg>
+            Générer la fiche
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
