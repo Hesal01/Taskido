@@ -1,0 +1,468 @@
+// Fiche History Component Styles
+// Follows Taskido design system
+
+// Variables (consistent with app styles)
+$primary-color: #6366f1;
+$primary-hover: #4f46e5;
+$primary-light: #818cf8;
+$secondary-color: #f59e0b;
+$success-color: #10b981;
+$error-color: #ef4444;
+$error-bg: #fee2e2;
+$error-text: #991b1b;
+$text-primary: #111827;
+$text-secondary: #6b7280;
+$text-muted: #9ca3af;
+$bg-white: #ffffff;
+$bg-gray: #f9fafb;
+$bg-gray-100: #f3f4f6;
+$border-color: #e5e7eb;
+$shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+$radius-md: 0.5rem;
+$radius-lg: 0.75rem;
+$radius-xl: 1rem;
+$radius-full: 9999px;
+
+// Subject colors
+$maths-color: #10b981;
+$maths-bg: #d1fae5;
+$francais-color: #8b5cf6;
+$francais-bg: #ede9fe;
+
+// Page Container
+.history-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+// Page Header
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+
+  @media (max-width: 640px) {
+    flex-direction: column;
+    gap: 1rem;
+  }
+}
+
+.header-content {
+  flex: 1;
+}
+
+// Breadcrumb
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: $text-secondary;
+  text-decoration: none;
+  transition: color 0.2s;
+
+  &:hover {
+    color: $primary-color;
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+.breadcrumb-separator {
+  color: $text-muted;
+
+  svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+}
+
+.breadcrumb-current {
+  color: $text-primary;
+  font-weight: 500;
+}
+
+.page-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: $text-primary;
+  margin: 0 0 0.5rem;
+}
+
+.page-description {
+  font-size: 1rem;
+  color: $text-secondary;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.fiche-count-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: $primary-color;
+  background: rgba($primary-color, 0.1);
+  border-radius: $radius-full;
+}
+
+// Button Styles
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  border: none;
+  border-radius: $radius-md;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+  white-space: nowrap;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+.btn-primary {
+  background-color: $primary-color;
+  color: $bg-white;
+
+  &:hover {
+    background-color: $primary-hover;
+    color: $bg-white;
+    box-shadow: $shadow-md;
+  }
+}
+
+.btn-secondary {
+  background-color: $bg-gray-100;
+  color: $text-primary;
+
+  &:hover {
+    background-color: darken($bg-gray-100, 5%);
+    color: $text-primary;
+  }
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: $primary-color;
+  border: 1px solid $primary-color;
+
+  &:hover {
+    background-color: rgba($primary-color, 0.05);
+  }
+}
+
+// History Content
+.history-content {
+  min-height: 400px;
+}
+
+// Loading State
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 4rem 2rem;
+  color: $text-secondary;
+  font-size: 1rem;
+}
+
+.loading-spinner {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 3px solid $bg-gray-100;
+  border-top-color: $primary-color;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+// Alert Styles
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: $radius-lg;
+  font-size: 0.9375rem;
+  margin-bottom: 1.5rem;
+}
+
+.alert-error {
+  background-color: $error-bg;
+  color: $error-text;
+}
+
+.alert-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+}
+
+// Empty State
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 4rem 2rem;
+  background: $bg-white;
+  border-radius: $radius-xl;
+  border: 2px dashed $border-color;
+}
+
+.empty-icon {
+  width: 5rem;
+  height: 5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $bg-gray-100;
+  color: $text-muted;
+  border-radius: $radius-full;
+  margin-bottom: 1.5rem;
+
+  svg {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+.empty-title {
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: $text-primary;
+  margin: 0 0 0.75rem;
+}
+
+.empty-description {
+  font-size: 1rem;
+  color: $text-secondary;
+  margin: 0 0 2rem;
+  max-width: 400px;
+  line-height: 1.6;
+}
+
+// Fiches Grid
+.fiches-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+// Fiche Card
+.fiche-card {
+  display: flex;
+  flex-direction: column;
+  background: $bg-white;
+  border-radius: $radius-xl;
+  border: 1px solid $border-color;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+
+  &:hover {
+    border-color: $primary-color;
+    box-shadow: $shadow-lg;
+    transform: translateY(-2px);
+  }
+}
+
+.fiche-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  background: $bg-gray;
+  border-bottom: 1px solid $border-color;
+}
+
+.fiche-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius-md;
+  flex-shrink: 0;
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  &.subject-maths {
+    background: $maths-bg;
+    color: $maths-color;
+  }
+
+  &.subject-francais {
+    background: $francais-bg;
+    color: $francais-color;
+  }
+}
+
+.fiche-date {
+  font-size: 0.8125rem;
+  color: $text-muted;
+  cursor: help;
+}
+
+.fiche-card-content {
+  flex: 1;
+  padding: 1.25rem;
+}
+
+.fiche-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: $text-primary;
+  margin: 0 0 0.75rem;
+  line-height: 1.4;
+}
+
+.fiche-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.fiche-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  color: $text-secondary;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    color: $text-muted;
+  }
+}
+
+.fiche-level {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: $primary-color;
+  background: rgba($primary-color, 0.1);
+  border-radius: $radius-full;
+}
+
+.fiche-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  color: $text-secondary;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    color: $text-muted;
+  }
+}
+
+.fiche-card-actions {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: $bg-gray;
+  border-top: 1px solid $border-color;
+
+  .btn {
+    flex: 1;
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+}
+
+// Responsive Adjustments
+@media (max-width: 768px) {
+  .history-page {
+    padding: 1.5rem 1rem;
+  }
+
+  .page-title {
+    font-size: 1.5rem;
+  }
+
+  .fiches-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .history-page {
+    padding: 1rem 0.75rem;
+  }
+
+  .page-header {
+    .btn {
+      width: 100%;
+    }
+  }
+
+  .fiche-card-header {
+    padding: 0.875rem 1rem;
+  }
+
+  .fiche-card-content {
+    padding: 1rem;
+  }
+
+  .fiche-card-actions {
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+
+    .btn {
+      width: 100%;
+    }
+  }
+}
