@@ -1,0 +1,24 @@
+<div
+  class="loading"
+  [class.loading--overlay]="overlay()"
+  [class.loading--small]="size() === 'small'"
+  [class.loading--medium]="size() === 'medium'"
+  [class.loading--large]="size() === 'large'"
+  role="status"
+  aria-live="polite">
+  <div class="loading__spinner">
+    <svg class="loading__spinner-svg" viewBox="0 0 50 50">
+      <circle
+        class="loading__spinner-circle"
+        cx="25"
+        cy="25"
+        r="20"
+        fill="none"
+        stroke-width="4"
+        stroke-linecap="round" />
+    </svg>
+  </div>
+  @if (showMessage() && message()) {
+    <span class="loading__message">{{ message() }}</span>
+  }
+</div>
