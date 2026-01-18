@@ -6,6 +6,7 @@ import {
   collection,
   collectionData,
   setDoc,
+  getDoc,
   updateDoc,
   deleteDoc,
   addDoc,
@@ -134,6 +135,7 @@ export class UserService {
   /**
    * Create a new user document in Firestore
    * Called after Firebase Auth registration
+   * Only creates if document doesn't already exist (safe for Google OAuth)
    * @param userId Firebase Auth UID
    * @param userData User creation data
    */
@@ -143,6 +145,14 @@ export class UserService {
 
     try {
       const userDocRef = doc(this.firestore, `users/${userId}`);
+
+      // Check if document already exists (for returning Google users)
+      const existingDoc = await getDoc(userDocRef);
+      if (existingDoc.exists()) {
+        // Document already exists, don't overwrite
+        return;
+      }
+
       const userDocument: Omit<User, 'id'> = {
         email: userData.email,
         displayName: userData.displayName,

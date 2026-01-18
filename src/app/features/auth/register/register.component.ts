@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { UserService } from '../../../core/services/user.service';
 
 /**
  * Registration component with email/password and Google OAuth
@@ -17,6 +18,7 @@ import { AuthService } from '../../../core/services/auth.service';
 })
 export class RegisterComponent {
   private authService = inject(AuthService);
+  private userService = inject(UserService);
   private router = inject(Router);
   private fb = inject(FormBuilder);
 
@@ -69,7 +71,16 @@ export class RegisterComponent {
     const { displayName, email, password } = this.registerForm.value;
 
     try {
-      await this.authService.createUserWithEmailAndPassword(email, password, displayName);
+      const credential = await this.authService.createUserWithEmailAndPassword(email, password, displayName);
+
+      // Create the Firestore user document after successful Auth registration
+      if (credential.user) {
+        await this.userService.createUserDocument(credential.user.uid, {
+          email: credential.user.email || email,
+          displayName: displayName || credential.user.displayName || ''
+        });
+      }
+
       // Navigate to dashboard on successful registration
       await this.router.navigate(['/dashboard']);
     } catch (error) {
@@ -85,7 +96,21 @@ export class RegisterComponent {
     this.authService.clearError();
 
     try {
-      await this.authService.signInWithGoogle();
+      const credential = await this.authService.signInWithGoogle();
+
+      // Create the Firestore user document for new Google users
+      // This is idempotent - if document exists, it won't be overwritten
+      if (credential.user) {
+        try {
+          await this.userService.createUserDocument(credential.user.uid, {
+            email: credential.user.email || '',
+            displayName: credential.user.displayName || ''
+          });
+        } catch {
+          // Document might already exist for returning users - that's okay
+        }
+      }
+
       // Navigate to dashboard on successful login
       await this.router.navigate(['/dashboard']);
     } catch (error) {

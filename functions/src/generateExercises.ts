@@ -30,7 +30,7 @@ interface GenerateExercisesRequest {
 }
 
 interface GeneratedFiche {
-  id: string;
+  ficheId: string;
   userId: string;
   childName: string;
   level: string;
@@ -209,7 +209,7 @@ export const generateExercises = onCall(
 
       // Return the generated fiche
       return {
-        id: ficheRef.id,
+        ficheId: ficheRef.id,
         ...ficheData,
       };
     } catch (err) {
