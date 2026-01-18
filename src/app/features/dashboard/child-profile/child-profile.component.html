@@ -1,0 +1,223 @@
+<!-- Child Profile Section -->
+<section class="children-section">
+  <div class="section-header">
+    <h2 class="section-title">Profils enfants</h2>
+    <span class="section-badge">{{ children().length }} enfant(s)</span>
+  </div>
+
+  <!-- Error Message -->
+  @if (error()) {
+    <div class="alert alert-error">
+      <svg class="alert-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+      </svg>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (children().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
+        </svg>
+      </div>
+      <h3 class="empty-title">Aucun profil enfant</h3>
+      <p class="empty-description">Ajoutez un profil pour personnaliser les fiches d'exercices.</p>
+      <button type="button" class="btn btn-primary" (click)="openAddModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        Ajouter un enfant
+      </button>
+    </div>
+  } @else {
+    <!-- Children Grid -->
+    <div class="children-grid">
+      @for (child of children(); track child.id) {
+        <div class="child-card">
+          <div class="child-avatar">
+            {{ getInitials(child.name) }}
+          </div>
+          <div class="child-info">
+            <h4 class="child-name">{{ child.name }}</h4>
+            <span class="child-level">{{ getLevelLabel(child.level) }}</span>
+            <span class="child-themes">{{ getThemesDisplay(child.themes) }}</span>
+          </div>
+          <div class="child-actions">
+            <button type="button" class="btn-icon btn-edit" (click)="openEditModal(child)" title="Modifier">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+              </svg>
+            </button>
+            <button type="button" class="btn-icon btn-delete" (click)="confirmDelete(child)" title="Supprimer">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      }
+
+      <!-- Add Child Card -->
+      <button type="button" class="child-card child-card-add" (click)="openAddModal()">
+        <div class="add-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+        </div>
+        <span>Ajouter</span>
+      </button>
+    </div>
+  }
+</section>
+
+<!-- Add/Edit Modal -->
+@if (showModal()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title">{{ modalTitle() }}</h3>
+        <button type="button" class="btn-close" (click)="closeModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Success Message -->
+      @if (successMessage()) {
+        <div class="alert alert-success">
+          <svg class="alert-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+          </svg>
+          <span>{{ successMessage() }}</span>
+        </div>
+      }
+
+      <!-- Error Message -->
+      @if (error()) {
+        <div class="alert alert-error">
+          <svg class="alert-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+          </svg>
+          <span>{{ error() }}</span>
+        </div>
+      }
+
+      <form [formGroup]="childForm" (ngSubmit)="onSubmit()">
+        <!-- Name Field -->
+        <div class="form-group">
+          <label for="childName" class="form-label">Prénom de l'enfant</label>
+          <input
+            type="text"
+            id="childName"
+            formControlName="name"
+            class="form-input"
+            [class.input-error]="childForm.get('name')?.invalid && childForm.get('name')?.touched"
+            placeholder="Ex: Lucas"
+          />
+          @if (childForm.get('name')?.invalid && childForm.get('name')?.touched) {
+            <span class="form-error">
+              @if (childForm.get('name')?.errors?.['required']) {
+                Le prénom est requis.
+              } @else if (childForm.get('name')?.errors?.['minlength']) {
+                Le prénom doit contenir au moins 2 caractères.
+              } @else if (childForm.get('name')?.errors?.['maxlength']) {
+                Le prénom ne peut pas dépasser 50 caractères.
+              }
+            </span>
+          }
+        </div>
+
+        <!-- Level Field -->
+        <div class="form-group">
+          <label for="childLevel" class="form-label">Niveau scolaire</label>
+          <select
+            id="childLevel"
+            formControlName="level"
+            class="form-input form-select"
+            [class.input-error]="childForm.get('level')?.invalid && childForm.get('level')?.touched"
+          >
+            @for (level of schoolLevels; track level) {
+              <option [value]="level">{{ schoolLevelLabels[level] }}</option>
+            }
+          </select>
+          @if (childForm.get('level')?.invalid && childForm.get('level')?.touched) {
+            <span class="form-error">Veuillez sélectionner un niveau.</span>
+          }
+        </div>
+
+        <!-- Themes Field -->
+        <div class="form-group">
+          <label class="form-label">Thèmes préférés <span class="optional">(optionnel)</span></label>
+          <p class="form-hint">Sélectionnez les thèmes que votre enfant préfère pour personnaliser les exercices.</p>
+          <div class="themes-grid">
+            @for (theme of availableThemes; track theme.name) {
+              <button
+                type="button"
+                class="theme-chip"
+                [class.theme-selected]="isThemeSelected(theme.name)"
+                [class.theme-premium]="theme.availability === 'premium'"
+                (click)="toggleTheme(theme.name)"
+              >
+                @if (isThemeSelected(theme.name)) {
+                  <svg class="theme-check" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                  </svg>
+                }
+                <span>{{ theme.displayName }}</span>
+                @if (theme.availability === 'premium') {
+                  <span class="premium-badge">Pro</span>
+                }
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()" [disabled]="loading()">
+            Annuler
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="childForm.invalid || loading()">
+            @if (loading()) {
+              <span class="btn-spinner"></span>
+            }
+            {{ submitButtonText() }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Delete Confirmation Modal -->
+@if (showDeleteConfirm()) {
+  <div class="modal-overlay" (click)="cancelDelete()">
+    <div class="modal-content modal-confirm" (click)="$event.stopPropagation()">
+      <div class="confirm-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+        </svg>
+      </div>
+      <h3 class="confirm-title">Supprimer ce profil ?</h3>
+      <p class="confirm-message">
+        Êtes-vous sûr de vouloir supprimer le profil de <strong>{{ deletingChildName() }}</strong> ?
+        Cette action est irréversible.
+      </p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-secondary" (click)="cancelDelete()" [disabled]="loading()">
+          Annuler
+        </button>
+        <button type="button" class="btn btn-danger" (click)="executeDelete()" [disabled]="loading()">
+          @if (loading()) {
+            <span class="btn-spinner"></span>
+          }
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+}

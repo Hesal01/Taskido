@@ -155,46 +155,9 @@
       </section>
     }
 
-    <!-- Children Section Placeholder -->
-    <section id="children-section" class="children-section">
-      <div class="section-header">
-        <h2 class="section-title">Profils enfants</h2>
-        <span class="section-badge">{{ children().length }} enfant(s)</span>
-      </div>
-      @if (children().length === 0) {
-        <div class="empty-state">
-          <div class="empty-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
-            </svg>
-          </div>
-          <h3 class="empty-title">Aucun profil enfant</h3>
-          <p class="empty-description">Ajoutez un profil pour personnaliser les fiches d'exercices.</p>
-          <button class="btn btn-primary">Ajouter un enfant</button>
-        </div>
-      } @else {
-        <div class="children-grid">
-          @for (child of children(); track child.id) {
-            <div class="child-card">
-              <div class="child-avatar">
-                {{ child.name.charAt(0).toUpperCase() }}
-              </div>
-              <div class="child-info">
-                <h4 class="child-name">{{ child.name }}</h4>
-                <span class="child-level">{{ child.level }}</span>
-              </div>
-            </div>
-          }
-          <button class="child-card child-card-add">
-            <div class="add-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-              </svg>
-            </div>
-            <span>Ajouter</span>
-          </button>
-        </div>
-      }
-    </section>
+    <!-- Children Section -->
+    <div id="children-section">
+      <task-child-profile [children]="children()" />
+    </div>
   }
 </div>

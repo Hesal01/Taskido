@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
 import { UserService } from '@core/services/user.service';
+import { ChildProfileComponent } from './child-profile/child-profile.component';
 
 /**
  * Dashboard component with welcome message and quick actions
@@ -12,7 +13,7 @@ import { UserService } from '@core/services/user.service';
 @Component({
   selector: 'task-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ChildProfileComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
