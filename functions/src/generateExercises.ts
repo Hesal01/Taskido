@@ -10,6 +10,7 @@ import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { defineSecret } from 'firebase-functions/params';
 import * as admin from 'firebase-admin';
 import Anthropic from '@anthropic-ai/sdk';
+import { buildPrompt, type Level, type Subject, type ExerciseType } from './prompts/exercisePrompts';
 
 // Define secret for Claude API key
 const claudeApiKey = defineSecret('CLAUDE_API_KEY');
@@ -115,11 +116,11 @@ export const generateExercises = onCall(
       );
     }
 
-    // Build prompt for Claude
+    // Build prompt for Claude (exerciseType is validated above)
     const prompt = buildPrompt(
-      data.level,
-      data.subject,
-      data.exerciseType,
+      data.level as Level,
+      data.subject as Subject,
+      data.exerciseType as ExerciseType,
       data.theme,
       data.childName
     );
@@ -281,95 +282,7 @@ function validateRequestData(data: GenerateExercisesRequest): void {
   }
 }
 
-/**
- * Builds the prompt for Claude API to generate exercises
- */
-function buildPrompt(
-  level: string,
-  subject: string,
-  exerciseType: string,
-  theme: string,
-  childName: string
-): string {
-  const levelDescriptions: Record<string, string> = {
-    P1: '1ère primaire (6-7 ans)',
-    P2: '2ème primaire (7-8 ans)',
-    P3: '3ème primaire (8-9 ans)',
-    P4: '4ème primaire (9-10 ans)',
-    P5: '5ème primaire (10-11 ans)',
-    P6: '6ème primaire (11-12 ans)',
-  };
-
-  const subjectNames: Record<string, string> = {
-    maths: 'Mathématiques',
-    francais: 'Français',
-  };
-
-  const exerciseTypeDescriptions: Record<string, string> = {
-    // Maths
-    calculs: 'des calculs (additions, soustractions, multiplications, divisions)',
-    problemes: 'des problèmes de mathématiques avec mise en situation',
-    geometrie: 'des exercices de géométrie (formes, mesures, symétrie)',
-    // Français
-    conjugaison: 'des exercices de conjugaison',
-    orthographe: 'des exercices d\'orthographe',
-    comprehension: 'des exercices de compréhension de lecture',
-  };
-
-  return `Tu es un enseignant belge créatif spécialisé dans l'éducation primaire.
-
-Génère une fiche d'exercices pour un enfant nommé ${childName}.
-
-## Paramètres
-- **Niveau scolaire** : ${levelDescriptions[level] || level} (système belge)
-- **Matière** : ${subjectNames[subject] || subject}
-- **Type d'exercice** : ${exerciseTypeDescriptions[exerciseType] || exerciseType}
-- **Thème de personnalisation** : ${theme}
-
-## Instructions
-1. Crée 6 à 8 exercices adaptés au niveau ${level}
-2. Intègre le thème "${theme}" de manière ludique dans les énoncés
-3. Utilise le prénom "${childName}" dans certains exercices pour personnaliser
-4. Adapte la difficulté au niveau scolaire belge
-5. Les exercices doivent être clairs et bien structurés
-
-## Format de réponse
-Réponds UNIQUEMENT avec un objet JSON valide, sans texte avant ou après, au format suivant :
-
-\`\`\`json
-{
-  "content": {
-    "title": "Titre de la fiche",
-    "instructions": "Instructions générales pour l'élève",
-    "items": [
-      {
-        "number": 1,
-        "question": "Texte de l'exercice 1",
-        "answerSpace": "small|medium|large"
-      }
-    ]
-  },
-  "answers": {
-    "answers": [
-      {
-        "number": 1,
-        "answer": "Réponse correcte",
-        "explanation": "Explication optionnelle"
-      }
-    ]
-  }
-}
-\`\`\`
-
-## Critères de qualité
-- Exercices variés et progressifs en difficulté
-- Vocabulaire adapté à l'âge
-- Consignes claires et précises
-- Thème intégré de manière naturelle et amusante
-- Pour les problèmes : contextes réalistes et situations de la vie quotidienne
-
-Génère maintenant la fiche d'exercices.`;
-}
+// Note: buildPrompt is now imported from './prompts/exercisePrompts'
 
 /**
  * Parses the response from Claude API
