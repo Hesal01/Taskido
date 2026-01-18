@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Firestore, doc, docData } from '@angular/fire/firestore';
@@ -13,6 +13,7 @@ import {
 } from '@core/models/fiche.model';
 import { SCHOOL_LEVEL_LABELS } from '@core/models/child.model';
 import { UserService } from '@core/services/user.service';
+import { PdfService } from '@core/services/pdf.service';
 import { LoadingComponent } from '@shared/components/loading/loading.component';
 
 /**
@@ -52,6 +53,10 @@ export class FicheDisplayComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private userService = inject(UserService);
+  private pdfService = inject(PdfService);
+
+  /** Reference to the fiche content element for PDF generation */
+  @ViewChild('ficheContent') ficheContentRef!: ElementRef<HTMLElement>;
 
   /** Labels for display */
   readonly subjectLabels = SUBJECT_LABELS;
@@ -63,6 +68,12 @@ export class FicheDisplayComponent implements OnInit {
 
   /** Error state */
   readonly error = signal<string | null>(null);
+
+  /** PDF generation loading state */
+  readonly pdfLoading = signal<boolean>(false);
+
+  /** PDF error state */
+  readonly pdfError = signal<string | null>(null);
 
   /** Whether user is premium (for watermark display) */
   readonly isPremium = this.userService.isPremium;
@@ -184,5 +195,61 @@ export class FicheDisplayComponent implements OnInit {
    */
   getThemeDisplayName(theme: string): string {
     return theme.charAt(0).toUpperCase() + theme.slice(1);
+  }
+
+  /**
+   * Download exercise sheet as PDF
+   */
+  async downloadExercisesPdf(): Promise<void> {
+    const fiche = this.fiche();
+    if (!fiche || !this.ficheContentRef?.nativeElement) {
+      this.pdfError.set('Impossible de générer le PDF');
+      return;
+    }
+
+    this.pdfLoading.set(true);
+    this.pdfError.set(null);
+
+    try {
+      // Hide actions temporarily for clean PDF
+      this.showActions.set(false);
+
+      // Wait for DOM to update
+      await new Promise(resolve => setTimeout(resolve, 100));
+
+      const filename = `fiche-${fiche.childName}-${fiche.subject}`.toLowerCase().replace(/\s+/g, '-');
+
+      await this.pdfService.generatePdf(this.ficheContentRef.nativeElement, {
+        filename,
+        addWatermark: !this.isPremium(),
+        watermarkText: 'Taskido - Version gratuite'
+      });
+    } catch (err) {
+      this.pdfError.set('Erreur lors de la génération du PDF. Veuillez réessayer.');
+    } finally {
+      this.pdfLoading.set(false);
+      this.showActions.set(true);
+    }
+  }
+
+  /**
+   * Download answer sheet as PDF
+   * Navigates to answers page and triggers download there
+   */
+  async downloadAnswersPdf(): Promise<void> {
+    const id = this.ficheId();
+    if (id) {
+      // Navigate to answers page with download query param
+      this.router.navigate(['/fiche', id, 'answers'], {
+        queryParams: { download: 'true' }
+      });
+    }
+  }
+
+  /**
+   * Clear PDF error message
+   */
+  clearPdfError(): void {
+    this.pdfError.set(null);
   }
 }
