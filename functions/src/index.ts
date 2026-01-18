@@ -37,6 +37,5 @@ export { generateExercises } from './generateExercises';
 // Export Stripe checkout session function
 export { createCheckoutSession } from './createCheckoutSession';
 
-// Export placeholder for Stripe webhook handler
-// Will be implemented in functions/src/stripeWebhooks.ts
-// export { stripeWebhook } from './stripeWebhooks';
+// Export Stripe webhook handler
+export { stripeWebhook } from './stripeWebhooks';
