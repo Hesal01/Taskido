@@ -88,8 +88,8 @@ export const createCheckoutSession = onCall(
       // Build success and cancel URLs
       // Note: These URLs should be configured based on your deployment
       const baseUrl = getBaseUrl();
-      const successUrl = `${baseUrl}/pricing?success=true&session_id={CHECKOUT_SESSION_ID}`;
-      const cancelUrl = `${baseUrl}/pricing?canceled=true`;
+      const successUrl = `${baseUrl}/pricing/success?session_id={CHECKOUT_SESSION_ID}`;
+      const cancelUrl = `${baseUrl}/pricing/cancel`;
 
       // Create or reuse Stripe customer
       let customerId = existingCustomerId;
