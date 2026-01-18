@@ -23,5 +23,19 @@ export const routes: Routes = [
     path: 'register',
     redirectTo: 'auth/register',
     pathMatch: 'full'
+  },
+  {
+    path: 'auth/reset-password',
+    loadComponent: () => import('./features/auth/reset-password/reset-password.component').then(m => m.ResetPasswordComponent)
+  },
+  {
+    path: 'auth/forgot-password',
+    redirectTo: 'auth/reset-password',
+    pathMatch: 'full'
+  },
+  {
+    path: 'reset-password',
+    redirectTo: 'auth/reset-password',
+    pathMatch: 'full'
   }
 ];
