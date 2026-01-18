@@ -1,0 +1,146 @@
+<div class="landing-container">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">
+        Des exercices scolaires
+        <span class="hero-highlight">personnalisés par l'IA</span>
+      </h1>
+      <p class="hero-subtitle">
+        Générez des fiches d'exercices adaptées au niveau de votre enfant,
+        avec ses thèmes préférés. Du primaire belge (P1-P6) en maths et français.
+      </p>
+      <div class="hero-cta">
+        @if (!isAuthenticated()) {
+          <a routerLink="/auth/register" class="btn btn-primary btn-lg">
+            Créer un compte gratuit
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+            </svg>
+          </a>
+          <a routerLink="/auth/login" class="btn btn-outline btn-lg">
+            Se connecter
+          </a>
+        } @else {
+          <a routerLink="/generator" class="btn btn-primary btn-lg">
+            Créer une fiche
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+            </svg>
+          </a>
+          <a routerLink="/dashboard" class="btn btn-outline btn-lg">
+            Mon tableau de bord
+          </a>
+        }
+      </div>
+      <div class="hero-badges">
+        <span class="hero-badge">✓ 5 fiches gratuites/mois</span>
+        <span class="hero-badge">✓ Aucune carte bancaire requise</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div class="hero-card-header">
+          <span class="hero-card-icon">📝</span>
+          <span class="hero-card-title">Fiche de maths - P3</span>
+        </div>
+        <div class="hero-card-content">
+          <div class="hero-card-line"></div>
+          <div class="hero-card-line hero-card-line-short"></div>
+          <div class="hero-card-line"></div>
+          <div class="hero-card-line hero-card-line-medium"></div>
+        </div>
+        <div class="hero-card-theme">
+          <span>🦖</span>
+          <span>Thème : Dinosaures</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Subjects Section -->
+  <section class="subjects-section">
+    <div class="subjects-grid">
+      @for (subject of subjects; track subject.name) {
+        <div class="subject-card">
+          <span class="subject-icon">{{ subject.icon }}</span>
+          <span class="subject-name">{{ subject.name }}</span>
+        </div>
+      }
+    </div>
+    <div class="levels-row">
+      <span class="levels-label">Niveaux scolaires belges :</span>
+      <div class="levels-badges">
+        @for (level of schoolLevels; track level) {
+          <span class="level-badge">{{ level }}</span>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-section">
+    <header class="section-header">
+      <h2 class="section-title">Pourquoi choisir Taskido ?</h2>
+      <p class="section-subtitle">
+        Une solution complète pour accompagner l'apprentissage de vos enfants
+      </p>
+    </header>
+    <div class="features-grid">
+      @for (feature of features; track feature.title) {
+        <div class="feature-card">
+          <span class="feature-icon">{{ feature.icon }}</span>
+          <h3 class="feature-title">{{ feature.title }}</h3>
+          <p class="feature-description">{{ feature.description }}</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section class="how-it-works-section">
+    <header class="section-header">
+      <h2 class="section-title">Comment ça marche ?</h2>
+      <p class="section-subtitle">
+        Générez une fiche d'exercices en 3 étapes simples
+      </p>
+    </header>
+    <div class="steps-grid">
+      @for (step of howItWorksSteps; track step.number) {
+        <div class="step-card">
+          <div class="step-number">{{ step.number }}</div>
+          <h3 class="step-title">{{ step.title }}</h3>
+          <p class="step-description">{{ step.description }}</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="cta-card">
+      <div class="cta-content">
+        <h2 class="cta-title">Prêt à commencer ?</h2>
+        <p class="cta-description">
+          Créez votre compte gratuit et générez vos premières fiches d'exercices personnalisées dès aujourd'hui.
+          Aucune carte bancaire requise.
+        </p>
+      </div>
+      @if (!isAuthenticated()) {
+        <a routerLink="/auth/register" class="btn btn-cta">
+          Créer un compte gratuit
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          </svg>
+        </a>
+      } @else {
+        <a routerLink="/generator" class="btn btn-cta">
+          Créer une fiche
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          </svg>
+        </a>
+      }
+    </div>
+  </section>
+</div>
