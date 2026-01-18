@@ -22,6 +22,28 @@ interface HowItWorksStep {
 }
 
 /**
+ * Sample exercise for preview
+ */
+interface SampleExercise {
+  number: number;
+  question: string;
+  answer?: string;
+}
+
+/**
+ * Sample fiche for preview
+ */
+interface SampleFiche {
+  title: string;
+  level: string;
+  subject: string;
+  theme: string;
+  themeIcon: string;
+  childName: string;
+  exercises: SampleExercise[];
+}
+
+/**
  * Landing page component with hero section and features
  * Public marketing page for Taskido
  * Follows standalone component architecture with signals for state
@@ -100,4 +122,31 @@ export class LandingComponent {
     { name: 'Mathématiques', icon: '🔢' },
     { name: 'Français', icon: '📝' }
   ];
+
+  /** Sample fiche for preview section */
+  readonly sampleFiche: SampleFiche = {
+    title: 'Additions avec les dinosaures',
+    level: 'P3',
+    subject: 'Mathématiques',
+    theme: 'Dinosaures',
+    themeIcon: '🦖',
+    childName: 'Lucas',
+    exercises: [
+      {
+        number: 1,
+        question: 'Un T-Rex a trouvé 24 œufs de dinosaure. Il en découvre encore 18 autres. Combien d\'œufs a-t-il au total ?',
+        answer: '24 + 18 = 42 œufs'
+      },
+      {
+        number: 2,
+        question: 'Un Tricératops parcourt 156 mètres le matin et 234 mètres l\'après-midi. Quelle distance a-t-il parcourue en tout ?',
+        answer: '156 + 234 = 390 mètres'
+      },
+      {
+        number: 3,
+        question: 'Dans un musée, il y a 89 squelettes de dinosaures carnivores et 67 squelettes d\'herbivores. Combien y a-t-il de squelettes en tout ?',
+        answer: '89 + 67 = 156 squelettes'
+      }
+    ]
+  };
 }

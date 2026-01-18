@@ -97,6 +97,100 @@
     </div>
   </section>
 
+  <!-- Sample Fiche Preview Section -->
+  <section class="preview-section">
+    <header class="section-header">
+      <h2 class="section-title">Un aperçu de nos fiches</h2>
+      <p class="section-subtitle">
+        Découvrez à quoi ressemblent les exercices générés par notre IA
+      </p>
+    </header>
+    <div class="preview-container">
+      <div class="sample-fiche">
+        <div class="fiche-header">
+          <div class="fiche-header-left">
+            <span class="fiche-subject-icon">🔢</span>
+            <div class="fiche-meta">
+              <h3 class="fiche-title">{{ sampleFiche.title }}</h3>
+              <div class="fiche-info">
+                <span class="fiche-level">{{ sampleFiche.level }}</span>
+                <span class="fiche-separator">•</span>
+                <span class="fiche-subject">{{ sampleFiche.subject }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="fiche-theme">
+            <span class="fiche-theme-icon">{{ sampleFiche.themeIcon }}</span>
+            <span class="fiche-theme-name">{{ sampleFiche.theme }}</span>
+          </div>
+        </div>
+        <div class="fiche-child-name">
+          Prénom : <span>{{ sampleFiche.childName }}</span>
+        </div>
+        <div class="fiche-exercises">
+          @for (exercise of sampleFiche.exercises; track exercise.number) {
+            <div class="exercise-item">
+              <span class="exercise-number">{{ exercise.number }}.</span>
+              <div class="exercise-content">
+                <p class="exercise-question">{{ exercise.question }}</p>
+                <div class="exercise-answer-line">
+                  <span class="answer-label">Réponse :</span>
+                  <span class="answer-line"></span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+        <div class="fiche-footer">
+          <span class="fiche-brand">Taskido</span>
+          <span class="fiche-watermark">Exemple de fiche</span>
+        </div>
+      </div>
+      <div class="preview-features">
+        <h4 class="preview-features-title">Ce que contient chaque fiche :</h4>
+        <ul class="preview-features-list">
+          <li>
+            <span class="preview-check">✓</span>
+            Exercices adaptés au niveau scolaire
+          </li>
+          <li>
+            <span class="preview-check">✓</span>
+            Thème personnalisé au choix de l'enfant
+          </li>
+          <li>
+            <span class="preview-check">✓</span>
+            Espace pour les réponses
+          </li>
+          <li>
+            <span class="preview-check">✓</span>
+            Fiche de corrections séparée
+          </li>
+          <li>
+            <span class="preview-check">✓</span>
+            Format PDF prêt à imprimer
+          </li>
+        </ul>
+        <div class="preview-cta">
+          @if (!isAuthenticated()) {
+            <a routerLink="/auth/register" class="btn btn-primary">
+              Créer ma première fiche
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+              </svg>
+            </a>
+          } @else {
+            <a routerLink="/generator" class="btn btn-primary">
+              Créer ma fiche
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+              </svg>
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- How It Works Section -->
   <section class="how-it-works-section">
     <header class="section-header">
