@@ -11,6 +11,11 @@ import { defineSecret } from 'firebase-functions/params';
 import * as admin from 'firebase-admin';
 import Anthropic from '@anthropic-ai/sdk';
 import { buildPrompt, type Level, type Subject, type ExerciseType } from './prompts/exercisePrompts';
+import {
+  parseExercises,
+  type ExerciseContent,
+  type AnswerContent,
+} from './utils/parseExercises';
 
 // Define secret for Claude API key
 const claudeApiKey = defineSecret('CLAUDE_API_KEY');
@@ -22,29 +27,6 @@ interface GenerateExercisesRequest {
   subject: 'maths' | 'francais';
   exerciseType: string;
   theme: string;
-}
-
-interface ExerciseItem {
-  number: number;
-  question: string;
-  imageUrl?: string;
-  answerSpace?: 'small' | 'medium' | 'large';
-}
-
-interface ExerciseContent {
-  title: string;
-  instructions: string;
-  items: ExerciseItem[];
-}
-
-interface Answer {
-  number: number;
-  answer: string;
-  explanation?: string;
-}
-
-interface AnswerContent {
-  answers: Answer[];
 }
 
 interface GeneratedFiche {
@@ -143,8 +125,8 @@ export const generateExercises = onCall(
         ],
       });
 
-      // Parse Claude's response
-      const parsedContent = parseExerciseResponse(response.content);
+      // Parse and validate Claude's response
+      const parsedContent = parseExercises(response.content);
 
       // Create fiche document
       const ficheRef = db.collection('fiches').doc();
@@ -282,105 +264,5 @@ function validateRequestData(data: GenerateExercisesRequest): void {
   }
 }
 
-// Note: buildPrompt is now imported from './prompts/exercisePrompts'
-
-/**
- * Parses the response from Claude API
- */
-function parseExerciseResponse(
-  content: Anthropic.ContentBlock[]
-): { content: ExerciseContent; answers: AnswerContent } {
-  // Extract text content from response
-  let textContent = '';
-  for (const block of content) {
-    if (block.type === 'text') {
-      textContent += block.text;
-    }
-  }
-
-  if (!textContent) {
-    throw new HttpsError(
-      'internal',
-      'La réponse du service de génération est vide.'
-    );
-  }
-
-  try {
-    // Try to extract JSON from the response
-    // Claude might wrap it in markdown code blocks
-    let jsonStr = textContent;
-
-    // Remove markdown code block if present
-    const jsonMatch = textContent.match(/```(?:json)?\s*([\s\S]*?)```/);
-    if (jsonMatch) {
-      jsonStr = jsonMatch[1].trim();
-    }
-
-    // Parse JSON
-    const parsed = JSON.parse(jsonStr);
-
-    // Validate structure
-    if (!parsed.content || !parsed.answers) {
-      throw new Error('Structure JSON invalide');
-    }
-
-    if (!parsed.content.title || !parsed.content.items || !Array.isArray(parsed.content.items)) {
-      throw new Error('Structure du contenu invalide');
-    }
-
-    if (!parsed.answers.answers || !Array.isArray(parsed.answers.answers)) {
-      throw new Error('Structure des réponses invalide');
-    }
-
-    // Validate and normalize items
-    const items: ExerciseItem[] = parsed.content.items.map(
-      (item: Record<string, unknown>, index: number) => ({
-        number: item.number ?? index + 1,
-        question: String(item.question || ''),
-        imageUrl: item.imageUrl ? String(item.imageUrl) : undefined,
-        answerSpace: validateAnswerSpace(item.answerSpace),
-      })
-    );
-
-    // Validate and normalize answers
-    const answers: Answer[] = parsed.answers.answers.map(
-      (ans: Record<string, unknown>, index: number) => ({
-        number: ans.number ?? index + 1,
-        answer: String(ans.answer || ''),
-        explanation: ans.explanation ? String(ans.explanation) : undefined,
-      })
-    );
-
-    return {
-      content: {
-        title: String(parsed.content.title),
-        instructions: String(parsed.content.instructions || ''),
-        items,
-      },
-      answers: {
-        answers,
-      },
-    };
-  } catch (parseError) {
-    console.error('Failed to parse Claude response:', parseError);
-    console.error('Raw response:', textContent.substring(0, 500));
-
-    throw new HttpsError(
-      'internal',
-      'Impossible de traiter la réponse du service de génération. ' +
-        'Veuillez réessayer.'
-    );
-  }
-}
-
-/**
- * Validates and normalizes answer space value
- */
-function validateAnswerSpace(
-  value: unknown
-): 'small' | 'medium' | 'large' | undefined {
-  if (value === 'small' || value === 'medium' || value === 'large') {
-    return value;
-  }
-  return 'medium'; // Default
-}
+// Note: buildPrompt is imported from './prompts/exercisePrompts'
+// Note: parseExercises is imported from './utils/parseExercises'
