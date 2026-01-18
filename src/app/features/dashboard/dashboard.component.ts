@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
 import { UserService } from '@core/services/user.service';
 import { ChildProfileComponent } from './child-profile/child-profile.component';
+import { RecentFichesComponent } from './recent-fiches/recent-fiches.component';
 
 /**
  * Dashboard component with welcome message and quick actions
@@ -13,7 +14,7 @@ import { ChildProfileComponent } from './child-profile/child-profile.component';
 @Component({
   selector: 'task-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, ChildProfileComponent],
+  imports: [CommonModule, RouterLink, ChildProfileComponent, RecentFichesComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
