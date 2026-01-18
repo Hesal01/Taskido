@@ -1,5 +1,6 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
   Firestore,
@@ -23,6 +24,9 @@ import {
   SchoolLevel
 } from '@core/models';
 
+/** Sort direction type */
+type SortDirection = 'desc' | 'asc';
+
 /**
  * FicheHistoryComponent displays the complete list of user's past fiches
  * with summary information and quick access to view/download
@@ -31,7 +35,7 @@ import {
 @Component({
   selector: 'task-fiche-history',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './fiche-history.component.html',
   styleUrls: ['./fiche-history.component.scss']
 })
@@ -44,6 +48,22 @@ export class FicheHistoryComponent {
 
   /** Error message from last operation */
   private errorSignal = signal<string | null>(null);
+
+  /** Filter by child name (empty string = all children) */
+  readonly childFilter = signal<string>('');
+
+  /** Filter by subject (empty string = all subjects) */
+  readonly subjectFilter = signal<Subject | ''>('');
+
+  /** Sort direction by date */
+  readonly sortDirection = signal<SortDirection>('desc');
+
+  /** Available subjects for filter dropdown */
+  readonly availableSubjects: { value: Subject | ''; label: string }[] = [
+    { value: '', label: 'Toutes les matières' },
+    { value: 'maths', label: SUBJECT_LABELS['maths'] },
+    { value: 'francais', label: SUBJECT_LABELS['francais'] }
+  ];
 
   /** Public readonly signals */
   readonly loading = this.loadingSignal.asReadonly();
@@ -78,14 +98,84 @@ export class FicheHistoryComponent {
     })
   );
 
-  /** All fiches as signal */
-  readonly fiches = toSignal(this.allFiches$, { initialValue: [] });
+  /** All fiches as signal (unfiltered) */
+  private readonly allFiches = toSignal(this.allFiches$, { initialValue: [] });
 
-  /** Whether there are any fiches */
-  readonly hasFiches = computed(() => this.fiches().length > 0);
+  /** Unique child names from all fiches for filter dropdown */
+  readonly uniqueChildNames = computed(() => {
+    const fiches = this.allFiches();
+    const names = [...new Set(fiches.map(f => f.childName))];
+    return names.sort((a, b) => a.localeCompare(b, 'fr'));
+  });
 
-  /** Total number of fiches */
-  readonly ficheCount = computed(() => this.fiches().length);
+  /** Filtered and sorted fiches based on current filter state */
+  readonly fiches = computed(() => {
+    let result = [...this.allFiches()];
+
+    // Apply child filter
+    const childName = this.childFilter();
+    if (childName) {
+      result = result.filter(f => f.childName === childName);
+    }
+
+    // Apply subject filter
+    const subject = this.subjectFilter();
+    if (subject) {
+      result = result.filter(f => f.subject === subject);
+    }
+
+    // Apply sort direction
+    const direction = this.sortDirection();
+    result.sort((a, b) => {
+      const comparison = a.createdAt.getTime() - b.createdAt.getTime();
+      return direction === 'asc' ? comparison : -comparison;
+    });
+
+    return result;
+  });
+
+  /** Whether there are any fiches (from all fiches, not filtered) */
+  readonly hasFiches = computed(() => this.allFiches().length > 0);
+
+  /** Total number of all fiches (unfiltered) */
+  readonly ficheCount = computed(() => this.allFiches().length);
+
+  /** Number of filtered fiches */
+  readonly filteredFicheCount = computed(() => this.fiches().length);
+
+  /** Whether filters are currently active */
+  readonly hasActiveFilters = computed(() =>
+    this.childFilter() !== '' || this.subjectFilter() !== ''
+  );
+
+  /**
+   * Update child filter
+   */
+  onChildFilterChange(value: string): void {
+    this.childFilter.set(value);
+  }
+
+  /**
+   * Update subject filter
+   */
+  onSubjectFilterChange(value: Subject | ''): void {
+    this.subjectFilter.set(value);
+  }
+
+  /**
+   * Toggle sort direction between ascending and descending
+   */
+  toggleSortDirection(): void {
+    this.sortDirection.update(current => current === 'desc' ? 'asc' : 'desc');
+  }
+
+  /**
+   * Clear all active filters
+   */
+  clearFilters(): void {
+    this.childFilter.set('');
+    this.subjectFilter.set('');
+  }
 
   /**
    * Get subject display label in French
