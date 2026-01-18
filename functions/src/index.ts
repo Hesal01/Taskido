@@ -9,6 +9,11 @@
  * - generateExercises: Generates personalized exercises using Claude API
  * - createCheckoutSession: Creates Stripe checkout session for premium upgrades
  * - stripeWebhook: Handles Stripe webhook events for subscription management
+ * - cancelSubscription: Cancels user subscription (immediate or at period end)
+ * - reactivateSubscription: Reactivates a pending cancellation
+ * - createCustomerPortalSession: Creates Stripe portal for self-service management
+ * - upgradeSubscription: Upgrades/changes subscription plan
+ * - getSubscriptionStatus: Gets current subscription status from Stripe
  */
 
 import * as admin from 'firebase-admin';
@@ -39,3 +44,12 @@ export { createCheckoutSession } from './createCheckoutSession';
 
 // Export Stripe webhook handler
 export { stripeWebhook } from './stripeWebhooks';
+
+// Export subscription management functions
+export {
+  cancelSubscription,
+  reactivateSubscription,
+  createCustomerPortalSession,
+  upgradeSubscription,
+  getSubscriptionStatus,
+} from './manageSubscription';
