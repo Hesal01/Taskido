@@ -32,8 +32,8 @@ export interface User {
   /** Stripe customer ID for payment management */
   stripeCustomerId?: string;
 
-  /** Last monthly counter reset date */
-  ficheCountResetAt?: Date;
+  /** Last monthly fiche counter reset date (for automatic monthly reset) */
+  lastResetDate?: Date;
 }
 
 /**

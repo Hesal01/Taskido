@@ -46,6 +46,26 @@ interface GeneratedFiche {
 const FREE_MONTHLY_LIMIT = 5;
 
 /**
+ * Checks if the counter should be reset based on the last reset date
+ * Returns true if we're in a different month than the last reset
+ */
+function shouldResetCounter(lastResetDate: admin.firestore.Timestamp | Date | undefined): boolean {
+  if (!lastResetDate) {
+    // No reset date means counter was never reset, don't auto-reset
+    return false;
+  }
+
+  const now = new Date();
+  const lastReset = lastResetDate instanceof Date
+    ? lastResetDate
+    : lastResetDate.toDate();
+
+  // Check if we're in a different month or year
+  return now.getMonth() !== lastReset.getMonth() ||
+         now.getFullYear() !== lastReset.getFullYear();
+}
+
+/**
  * Generate Exercises - Main Cloud Function
  *
  * Generates personalized exercises using Claude API for Belgian primary school levels.
@@ -87,7 +107,15 @@ export const generateExercises = onCall(
 
     const userData = userDoc.data()!;
     const userPlan = userData.plan || 'free';
-    const ficheCount = userData.ficheCount || 0;
+    let ficheCount = userData.ficheCount || 0;
+    const lastResetDate = userData.lastResetDate;
+
+    // Check if monthly reset is needed (handles edge case when user generates
+    // before the scheduled monthly reset runs)
+    if (userPlan === 'free' && shouldResetCounter(lastResetDate)) {
+      // Reset counter for this user - will be persisted in the transaction below
+      ficheCount = 0;
+    }
 
     // Check fiche limit for free users
     if (userPlan === 'free' && ficheCount >= FREE_MONTHLY_LIMIT) {
@@ -146,21 +174,37 @@ export const generateExercises = onCall(
       await db.runTransaction(async (transaction) => {
         // Re-read user document in transaction
         const userDocTx = await transaction.get(userRef);
-        const currentFicheCount = userDocTx.data()?.ficheCount || 0;
+        const txUserData = userDocTx.data();
+        const currentFicheCount = txUserData?.ficheCount || 0;
+        const txLastResetDate = txUserData?.lastResetDate;
+
+        // Check if monthly reset is needed in transaction context
+        const needsReset = userPlan === 'free' && shouldResetCounter(txLastResetDate);
+        const effectiveCount = needsReset ? 0 : currentFicheCount;
 
         // Double-check limit in transaction for race condition safety
-        if (userPlan === 'free' && currentFicheCount >= FREE_MONTHLY_LIMIT) {
+        if (userPlan === 'free' && effectiveCount >= FREE_MONTHLY_LIMIT) {
           throw new HttpsError(
             'resource-exhausted',
             `Limite de ${FREE_MONTHLY_LIMIT} fiches atteinte.`
           );
         }
 
-        // Save fiche and increment counter
+        // Build update object
+        const userUpdate: Record<string, unknown> = {};
+
+        if (needsReset) {
+          // Reset counter and update lastResetDate
+          userUpdate.ficheCount = 1; // Start fresh with this fiche
+          userUpdate.lastResetDate = admin.firestore.Timestamp.now();
+        } else {
+          // Just increment the counter
+          userUpdate.ficheCount = admin.firestore.FieldValue.increment(1);
+        }
+
+        // Save fiche and update user
         transaction.set(ficheRef, ficheData);
-        transaction.update(userRef, {
-          ficheCount: admin.firestore.FieldValue.increment(1),
-        });
+        transaction.update(userRef, userUpdate);
       });
 
       // Return the generated fiche

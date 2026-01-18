@@ -149,13 +149,13 @@ export class UserService {
         plan: userData.plan ?? 'free',
         ficheCount: 0,
         createdAt: new Date(),
-        ficheCountResetAt: new Date()
+        lastResetDate: new Date()
       };
 
       await setDoc(userDocRef, {
         ...userDocument,
         createdAt: serverTimestamp(),
-        ficheCountResetAt: serverTimestamp()
+        lastResetDate: serverTimestamp()
       });
     } catch (error) {
       const message = this.getErrorMessage(error);
@@ -211,7 +211,7 @@ export class UserService {
   async resetFicheCount(): Promise<void> {
     await this.updateUserData({
       ficheCount: 0,
-      ficheCountResetAt: new Date()
+      lastResetDate: new Date()
     });
   }
 
