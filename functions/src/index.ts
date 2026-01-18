@@ -15,6 +15,8 @@
  * - upgradeSubscription: Upgrades/changes subscription plan
  * - getSubscriptionStatus: Gets current subscription status from Stripe
  * - resetMonthlyFicheCounter: Scheduled task to reset fiche counters on 1st of month
+ * - seedThemes: Seeds the themes collection with predefined themes (admin only)
+ * - getThemes: Returns all active themes from the database
  */
 
 import * as admin from 'firebase-admin';
@@ -57,3 +59,6 @@ export {
 
 // Export scheduled tasks
 export { resetMonthlyFicheCounter } from './scheduledTasks';
+
+// Export theme management functions
+export { seedThemes, getThemes } from './seedThemes';
