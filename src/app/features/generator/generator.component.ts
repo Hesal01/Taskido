@@ -63,6 +63,28 @@ export class GeneratorComponent {
   readonly canGenerateFiche = this.userService.canGenerateFiche;
   readonly remainingFiches = this.userService.remainingFiches;
 
+  /** Warning threshold - show warning when remaining fiches <= this value */
+  private readonly LIMIT_WARNING_THRESHOLD = 2;
+
+  /** Monthly limit for free users */
+  readonly FREE_MONTHLY_LIMIT = 5;
+
+  /** Check if free user is approaching their fiche limit (for warning display) */
+  readonly isApproachingLimit = computed(() => {
+    // Only show warning for free users
+    if (this.isPremium()) return false;
+
+    const remaining = this.remainingFiches();
+    // Show warning when approaching limit but still have fiches left
+    return remaining > 0 && remaining <= this.LIMIT_WARNING_THRESHOLD;
+  });
+
+  /** Check if free user has reached their fiche limit */
+  readonly hasReachedLimit = computed(() => {
+    if (this.isPremium()) return false;
+    return !this.canGenerateFiche();
+  });
+
   /** Loading state from API service */
   readonly loading = this.apiService.loading;
 
