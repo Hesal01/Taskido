@@ -34,9 +34,8 @@ export const helloWorld = onRequest((request, response) => {
 // Export exercise generation function
 export { generateExercises } from './generateExercises';
 
-// Export placeholder for Stripe checkout session function
-// Will be implemented in functions/src/createCheckoutSession.ts
-// export { createCheckoutSession } from './createCheckoutSession';
+// Export Stripe checkout session function
+export { createCheckoutSession } from './createCheckoutSession';
 
 // Export placeholder for Stripe webhook handler
 // Will be implemented in functions/src/stripeWebhooks.ts
