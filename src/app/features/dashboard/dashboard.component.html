@@ -1,0 +1,200 @@
+<div class="dashboard-container">
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="dashboard-loading">
+      <div class="loading-spinner"></div>
+      <p>Chargement...</p>
+    </div>
+  } @else {
+    <!-- Welcome Section -->
+    <header class="dashboard-header">
+      <div class="welcome-section">
+        <h1 class="welcome-title">{{ welcomeMessage() }}</h1>
+        <p class="welcome-subtitle">
+          Bienvenue sur votre tableau de bord Taskido.
+          @if (!isPremium()) {
+            <span class="plan-badge plan-free">{{ planDisplayText() }}</span>
+          } @else {
+            <span class="plan-badge plan-premium">{{ planDisplayText() }}</span>
+          }
+        </p>
+      </div>
+    </header>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+      @for (stat of stats(); track stat.label) {
+        <div class="stat-card" [class.stat-highlight]="stat.highlight">
+          <div class="stat-icon">
+            @switch (stat.icon) {
+              @case ('document') {
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                </svg>
+              }
+              @case ('remaining') {
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                </svg>
+              }
+              @case ('children') {
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
+                </svg>
+              }
+            }
+          </div>
+          <div class="stat-content">
+            <span class="stat-value">{{ stat.value }}</span>
+            <span class="stat-label">{{ stat.label }}</span>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- Free Plan Warning -->
+    @if (!isPremium() && remainingFiches() <= 2 && remainingFiches() > 0) {
+      <div class="alert alert-warning">
+        <svg class="alert-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+        </svg>
+        <span>Il vous reste {{ remainingFiches() }} fiche(s) ce mois. <a routerLink="/pricing">Passez Premium</a> pour un acc\u00e8s illimit\u00e9.</span>
+      </div>
+    }
+
+    @if (!isPremium() && remainingFiches() === 0) {
+      <div class="alert alert-error">
+        <svg class="alert-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+        </svg>
+        <span>Vous avez atteint votre limite mensuelle. <a routerLink="/pricing">Passez Premium</a> pour continuer.</span>
+      </div>
+    }
+
+    <!-- Quick Actions Section -->
+    <section class="quick-actions-section">
+      <h2 class="section-title">Actions rapides</h2>
+      <div class="actions-grid">
+        @for (action of quickActions; track action.title) {
+          <a
+            [routerLink]="action.link"
+            class="action-card"
+            [class.action-primary]="action.primary"
+            [class.action-disabled]="action.primary && !canGenerateFiche()"
+          >
+            <div class="action-icon">
+              @switch (action.icon) {
+                @case ('create') {
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                  </svg>
+                }
+                @case ('history') {
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                  </svg>
+                }
+                @case ('child') {
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                  </svg>
+                }
+              }
+            </div>
+            <div class="action-content">
+              <h3 class="action-title">{{ action.title }}</h3>
+              <p class="action-description">{{ action.description }}</p>
+            </div>
+            <div class="action-arrow">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+              </svg>
+            </div>
+          </a>
+        }
+      </div>
+    </section>
+
+    <!-- CTA Section for Free Users -->
+    @if (!isPremium()) {
+      <section class="cta-section">
+        <div class="cta-card">
+          <div class="cta-content">
+            <h3 class="cta-title">Passez \u00e0 Premium</h3>
+            <p class="cta-description">
+              D\u00e9bloquez un acc\u00e8s illimit\u00e9 \u00e0 toutes les fiches, supprimez le watermark et acc\u00e9dez \u00e0 tous les th\u00e8mes.
+            </p>
+            <ul class="cta-features">
+              <li>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                </svg>
+                G\u00e9n\u00e9ration illimit\u00e9e de fiches
+              </li>
+              <li>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                </svg>
+                Acc\u00e8s \u00e0 tous les th\u00e8mes
+              </li>
+              <li>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                </svg>
+                PDFs sans watermark
+              </li>
+            </ul>
+          </div>
+          <a routerLink="/pricing" class="btn btn-cta">
+            D\u00e9couvrir les offres
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+            </svg>
+          </a>
+        </div>
+      </section>
+    }
+
+    <!-- Children Section Placeholder -->
+    <section id="children-section" class="children-section">
+      <div class="section-header">
+        <h2 class="section-title">Profils enfants</h2>
+        <span class="section-badge">{{ children().length }} enfant(s)</span>
+      </div>
+      @if (children().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
+            </svg>
+          </div>
+          <h3 class="empty-title">Aucun profil enfant</h3>
+          <p class="empty-description">Ajoutez un profil pour personnaliser les fiches d'exercices.</p>
+          <button class="btn btn-primary">Ajouter un enfant</button>
+        </div>
+      } @else {
+        <div class="children-grid">
+          @for (child of children(); track child.id) {
+            <div class="child-card">
+              <div class="child-avatar">
+                {{ child.name.charAt(0).toUpperCase() }}
+              </div>
+              <div class="child-info">
+                <h4 class="child-name">{{ child.name }}</h4>
+                <span class="child-level">{{ child.level }}</span>
+              </div>
+            </div>
+          }
+          <button class="child-card child-card-add">
+            <div class="add-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+            </div>
+            <span>Ajouter</span>
+          </button>
+        </div>
+      }
+    </section>
+  }
+</div>
